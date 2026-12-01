@@ -1,0 +1,69 @@
+name: Toolip official KEV mirror acceptance
+on:
+  push:
+    branches: [verify/toolip-kev-mirror-20261201]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: d7b37e4b3a0903f03d0bc8f9958f131adedc554e
+          path: toolip-source
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.1'
+      - name: Install locked dependencies
+        working-directory: toolip-source
+        run: npm ci --ignore-scripts
+      - name: Reproduce regressions
+        run: |
+          node prepare-kev-mirror.mjs toolip-source tests
+          cd toolip-source
+          set +e
+          npm test -- tests/providers/exploit-intel-client.test.ts > ../kev-red.log 2>&1
+          rc=$?
+          set -e
+          cat ../kev-red.log
+          test "$rc" -ne 0
+          grep -F "uses only the official CISA mirror when the primary feed is unavailable" ../kev-red.log
+      - name: Apply and format correction
+        run: |
+          node prepare-kev-mirror.mjs toolip-source source
+          cd toolip-source
+          npx --no-install prettier --write src/providers/exploit-intel/client.ts tests/providers/exploit-intel-client.test.ts
+          NEW_DIGEST="$(node --input-type=module -e 'import {trustedScannerDigest} from "./scripts/stage-a-scanner-digest.mjs"; console.log(await trustedScannerDigest())')"
+          export NEW_DIGEST
+          node -e 'const fs=require("node:fs");const p=".github/workflows/stage-a.yml";const s=fs.readFileSync(p,"utf8");const old=s.match(/TOOLIP_STAGE_A_SHA256: ([a-f0-9]{64})/)?.[1];if(!old)throw Error("missing pin");if(s.split(old).length!==4||!/^[a-f0-9]{64}$/.test(process.env.NEW_DIGEST))throw Error("pin");fs.writeFileSync(p,s.replaceAll(old,process.env.NEW_DIGEST))'
+      - name: Focused regressions
+        working-directory: toolip-source
+        run: npm test -- tests/providers/exploit-intel-client.test.ts
+      - name: Live official mirror catalog proof
+        working-directory: toolip-source
+        run: |
+          node --import tsx --input-type=module -e 'import {ExploitIntelClient} from "./src/providers/exploit-intel/client.ts";const requests=[];const c=new ExploitIntelClient({fetchImplementation:async (u,o)=>{requests.push(String(u));if(String(u).startsWith("https://www.cisa.gov/"))return new Response(null,{status:403});return fetch(u,o)}});const r=await c.lookup(["CVE-2021-44228"]);if(r.kevStatus!=="available"||!r.records.get("CVE-2021-44228")?.kev||!r.warnings.includes("kev-official-mirror-used"))throw Error(JSON.stringify({status:r.kevStatus,warnings:r.warnings}));console.log(JSON.stringify({status:r.status,kevStatus:r.kevStatus,warnings:r.warnings,requests}))'
+      - name: Full release verification
+        working-directory: toolip-source
+        run: |
+          npm run release:check
+          npm run audit:signatures
+      - name: Export verified patch
+        working-directory: toolip-source
+        run: |
+          git diff --binary --no-ext-diff > ../verified-kev.patch
+          node --input-type=module -e 'import fs from "node:fs";import cp from "node:child_process";for(const p of cp.execFileSync("git",["diff","--name-only"],{encoding:"utf8"}).trim().split("\n"))console.log("TOOLIP_BLOB "+p+" "+cp.execFileSync("git",["hash-object",p],{encoding:"utf8"}).trim());const s=fs.readFileSync("../verified-kev.patch").toString("base64");for(let i=0;i<s.length;i+=3000)console.log("TOOLIP_PATCH_CHUNK "+String(i/3000).padStart(4,"0")+" "+s.slice(i,i+3000))'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: kev-validation-evidence
+          path: |
+            verified-kev.patch
+            kev-red.log
