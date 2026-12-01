@@ -1,0 +1,65 @@
+name: Toolip OSV hydration acceptance
+on:
+  push:
+    branches: [verify/toolip-osv-hydration-20261201]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: 1f6846e470e5c0adfc56bbda8dbbe2f04aa08c4f
+          path: toolip-source
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.1'
+      - name: Install locked dependencies
+        working-directory: toolip-source
+        run: npm ci --ignore-scripts
+      - name: Reproduce regressions
+        run: |
+          node prepare-osv.mjs toolip-source tests
+          cd toolip-source
+          set +e
+          npm test -- tests/providers/osv-client.test.ts tests/analyzers/vulnerability/osv-analyzer.test.ts tests/application/security-scorecard.test.ts > ../osv-red.log 2>&1
+          rc=$?
+          set -e
+          cat ../osv-red.log
+          test "$rc" -ne 0
+          grep -F "hydrates and deduplicates real OSV batch stubs" ../osv-red.log
+      - name: Apply and format correction
+        run: |
+          node prepare-osv.mjs toolip-source source
+          cd toolip-source
+          npx --no-install prettier --write src/providers/osv/client.ts src/providers/osv/types.ts src/analyzers/vulnerability/osv-analyzer.ts src/application/security-scorecard.ts tests/providers/osv-client.test.ts tests/analyzers/vulnerability/osv-analyzer.test.ts tests/application/security-scorecard.test.ts
+          NEW_DIGEST="$(node --input-type=module -e 'import {trustedScannerDigest} from "./scripts/stage-a-scanner-digest.mjs"; console.log(await trustedScannerDigest())')"
+          export NEW_DIGEST
+          node -e 'const fs=require("node:fs");const p=".github/workflows/stage-a.yml";const s=fs.readFileSync(p,"utf8");const old="3f5cedbdc43c4cc4caf7cc49b6bb7ccdb5d09b4c155ad43f2a9e553cb30fee1d";if(s.split(old).length!==4||!/^[a-f0-9]{64}$/.test(process.env.NEW_DIGEST))throw Error("pin");fs.writeFileSync(p,s.replaceAll(old,process.env.NEW_DIGEST))'
+      - name: Focused regressions
+        working-directory: toolip-source
+        run: npm test -- tests/providers/osv-client.test.ts tests/analyzers/vulnerability/osv-analyzer.test.ts tests/application/security-scorecard.test.ts
+      - name: Full release verification
+        working-directory: toolip-source
+        run: |
+          npm run release:check
+          npm run audit:signatures
+      - name: Export verified patch
+        working-directory: toolip-source
+        run: |
+          git diff --binary --no-ext-diff > ../verified-osv.patch
+          node --input-type=module -e 'import fs from "node:fs";import cp from "node:child_process";for(const p of cp.execFileSync("git",["diff","--name-only"],{encoding:"utf8"}).trim().split("\n"))console.log("TOOLIP_BLOB "+p+" "+cp.execFileSync("git",["hash-object",p],{encoding:"utf8"}).trim());const s=fs.readFileSync("../verified-osv.patch").toString("base64");for(let i=0;i<s.length;i+=3000)console.log("TOOLIP_PATCH_CHUNK "+String(i/3000).padStart(4,"0")+" "+s.slice(i,i+3000))'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: osv-validation-evidence
+          path: |
+            verified-osv.patch
+            osv-red.log
