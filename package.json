@@ -1,0 +1,11 @@
+{
+  "name": "toolip-minimist-acceptance",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node --version"
+  },
+  "dependencies": {
+    "minimist": "1.2.5"
+  }
+}
