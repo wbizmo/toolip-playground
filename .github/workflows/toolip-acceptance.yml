@@ -60,8 +60,10 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: toolip-sarif
+      - name: Prepare GitHub-compatible upload without inventing locations
+        run: node acceptance-prepare-github-sarif.mjs toolip.sarif github-toolip.sarif
       - uses: github/codeql-action/upload-sarif@24c54180a607b1449ed407dd24f251e4e9147c8d
         with:
-          sarif_file: toolip.sarif
+          sarif_file: github-toolip.sarif
           category: toolip-acceptance
           wait-for-processing: true
