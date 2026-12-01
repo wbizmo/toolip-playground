@@ -47,9 +47,11 @@ jobs:
         working-directory: toolip-source
         run: npm test -- tests/providers/exploit-intel-client.test.ts
       - name: Live official mirror catalog proof
+        id: live
+        continue-on-error: true
         working-directory: toolip-source
         run: |
-          node --import tsx --input-type=module -e 'import {ExploitIntelClient} from "./src/providers/exploit-intel/client.ts";const requests=[];const c=new ExploitIntelClient({fetchImplementation:async (u,o)=>{requests.push(String(u));if(String(u).startsWith("https://www.cisa.gov/"))return new Response(null,{status:403});return fetch(u,o)}});const r=await c.lookup(["CVE-2021-44228"]);if(r.kevStatus!=="available"||!r.records.get("CVE-2021-44228")?.kev||!r.warnings.includes("kev-official-mirror-used"))throw Error(JSON.stringify({status:r.kevStatus,warnings:r.warnings}));console.log(JSON.stringify({status:r.status,kevStatus:r.kevStatus,warnings:r.warnings,requests}))'
+          node --import tsx --input-type=module -e 'import {ExploitIntelClient} from "./src/providers/exploit-intel/client.ts";const requests=[];const c=new ExploitIntelClient({fetchImplementation:async (u,o)=>{requests.push(String(u));if(String(u).startsWith("https://www.cisa.gov/"))return new Response(null,{status:403});const res=await fetch(u,o);console.log("PROVIDER_HTTP",String(u),res.status,res.headers.get("content-length"));if(String(u).includes("raw.githubusercontent.com")&&res.ok){try{const doc=await res.clone().json();console.log("KEV_CATALOG",JSON.stringify({dateReleased:doc.dateReleased,count:doc.count,actualCount:doc.vulnerabilities?.length,catalogVersion:doc.catalogVersion}))}catch{console.log("KEV_CATALOG_PARSE_FAILED")}}return res}});const r=await c.lookup(["CVE-2021-44228"]);if(r.kevStatus!=="available"||!r.records.get("CVE-2021-44228")?.kev||!r.warnings.includes("kev-official-mirror-used"))throw Error(JSON.stringify({status:r.kevStatus,warnings:r.warnings,requests}));console.log(JSON.stringify({status:r.status,kevStatus:r.kevStatus,warnings:r.warnings,requests}))'
       - name: Full release verification
         working-directory: toolip-source
         run: |
@@ -60,6 +62,9 @@ jobs:
         run: |
           git diff --binary --no-ext-diff > ../verified-kev.patch
           node --input-type=module -e 'import fs from "node:fs";import cp from "node:child_process";for(const p of cp.execFileSync("git",["diff","--name-only"],{encoding:"utf8"}).trim().split("\n"))console.log("TOOLIP_BLOB "+p+" "+cp.execFileSync("git",["hash-object",p],{encoding:"utf8"}).trim());const s=fs.readFileSync("../verified-kev.patch").toString("base64");for(let i=0;i<s.length;i+=3000)console.log("TOOLIP_PATCH_CHUNK "+String(i/3000).padStart(4,"0")+" "+s.slice(i,i+3000))'
+      - name: Require live provider evidence
+        if: steps.live.outcome != 'success'
+        run: exit 1
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
