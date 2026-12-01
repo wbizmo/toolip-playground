@@ -1,0 +1,296 @@
+{
+  "version": 1,
+  "status": "review-required-not-approved",
+  "source": {
+    "repository": "wbizmo/toolip",
+    "base": "75a0684ea84029b5297b93902baf36337cdc970e",
+    "head": "d7b37e4b3a0903f03d0bc8f9958f131adedc554e",
+    "syntheticMerge": "6beeee4d6e89d644c0423a00cda79c9f7456252c",
+    "protectedRun": 46764690002,
+    "protectedScannerSha256": "9d2b80a796c2307b5243d3cce7d928b5ca64b345800cb0c5895a1600c08ab6a6",
+    "baseLockBlob": "7dd4b0bc9bf18883e8265f1eb9928a343dc4cdfb",
+    "candidateLockBlob": "9cb5d82cb95b9690a8fd81f6ec1aaa825942ba49",
+    "protectedReviewPolicyBlob": "fac8874740dae720aaf3cd8a2c3a071366f26e82",
+    "protectedReviewExpiry": "2026-12-08T15:45:59.000Z"
+  },
+  "dependencyChanges": [
+    {
+      "location": "node_modules/@isaacs/fs-minipass",
+      "before": {
+        "version": "4.0.1",
+        "resolved": "https://registry.npmjs.org/@isaacs/fs-minipass/-/fs-minipass-4.0.1.tgz",
+        "integrity": "sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==",
+        "license": "ISC",
+        "dependencies": {
+          "minipass": "^7.0.4"
+        },
+        "engines": {
+          "node": ">=18.0.0"
+        }
+      },
+      "after": null
+    },
+    {
+      "location": "node_modules/@isaacs/nonrecursive-glob-match",
+      "before": {
+        "version": "1.0.3",
+        "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.0.3.tgz",
+        "integrity": "sha512-SI7kyKHq4XXDRozw+r9GlRZkia1ZkFrpLW98r2IC2Bpr8YkFGE3fvjzmxCG0x78A++69HmDNrDvSMYBZmHGpKA==",
+        "license": "BlueOak-1.0.0"
+      },
+      "after": {
+        "version": "1.1.0",
+        "resolved": "https://registry.npmjs.org/@isaacs/nonrecursive-glob-match/-/nonrecursive-glob-match-1.1.0.tgz",
+        "integrity": "sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==",
+        "license": "BlueOak-1.0.0"
+      }
+    },
+    {
+      "location": "node_modules/chownr",
+      "before": {
+        "version": "3.0.0",
+        "resolved": "https://registry.npmjs.org/chownr/-/chownr-3.0.0.tgz",
+        "integrity": "sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g==",
+        "license": "BlueOak-1.0.0",
+        "engines": {
+          "node": ">=18"
+        }
+      },
+      "after": null
+    },
+    {
+      "location": "node_modules/minimatch",
+      "before": {
+        "version": "11.0.4",
+        "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.4.tgz",
+        "integrity": "sha512-/UJ1dEoVQTjPNDh6SGlUo+ueLMmoHTas4q+8yaAR/5t6nLAIiBDJtoYUh20IYleix7ehiQkgczb84PE3uzHkxg==",
+        "license": "BlueOak-1.0.0",
+        "dependencies": {
+          "@isaacs/nonrecursive-glob-match": "^1.0.3",
+          "brace-expansion": "^5.0.12"
+        },
+        "engines": {
+          "node": "20 || >=22"
+        },
+        "funding": {
+          "url": "https://github.com/sponsors/isaacs"
+        }
+      },
+      "after": {
+        "version": "11.0.10",
+        "resolved": "https://registry.npmjs.org/minimatch/-/minimatch-11.0.10.tgz",
+        "integrity": "sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==",
+        "license": "BlueOak-1.0.0",
+        "dependencies": {
+          "@isaacs/nonrecursive-glob-match": "^1.1.0",
+          "brace-expansion": "^5.0.12"
+        },
+        "engines": {
+          "node": "20 || >=22"
+        },
+        "funding": {
+          "url": "https://github.com/sponsors/isaacs"
+        }
+      }
+    },
+    {
+      "location": "node_modules/tar",
+      "before": {
+        "version": "7.5.23",
+        "resolved": "https://registry.npmjs.org/tar/-/tar-7.5.23.tgz",
+        "integrity": "sha512-lkukzdoGngZHJZXxW4S/E4Fp9ghTDlyZXrQGRNoJ/LXvDKcXUTq2sg5yQe74po7Voea6n/IN09+wE/QvJMiifA==",
+        "license": "BlueOak-1.0.0",
+        "dependencies": {
+          "@isaacs/fs-minipass": "^4.0.0",
+          "chownr": "^3.0.0",
+          "minipass": "^7.1.2",
+          "minizlib": "^3.1.0",
+          "yallist": "^5.0.0"
+        },
+        "engines": {
+          "node": ">=18"
+        }
+      },
+      "after": {
+        "version": "8.0.4",
+        "resolved": "https://registry.npmjs.org/tar/-/tar-8.0.4.tgz",
+        "integrity": "sha512-efl2GHJOnqAV5jVrxbM8T3KrLyCAdcwtqF7tJOEJAe1S8rUJSkGrPu6nSZLJP6/KE7U2hDpMcktnKLx3iPwcZQ==",
+        "license": "BlueOak-1.0.0",
+        "engines": {
+          "node": ">=22"
+        }
+      }
+    },
+    {
+      "location": "node_modules/yallist",
+      "before": {
+        "version": "5.0.0",
+        "resolved": "https://registry.npmjs.org/yallist/-/yallist-5.0.0.tgz",
+        "integrity": "sha512-YgvUTfwqyc7UXVMrB+SImsVYSmTS8X/tSrtdNZMImM+n7+QTriRXyXim0mBrTXNeqzVF0KWGgHPeiyViFFrNDw==",
+        "license": "BlueOak-1.0.0",
+        "engines": {
+          "node": ">=18"
+        }
+      },
+      "after": null
+    }
+  ],
+  "coverage": {
+    "changedFiles": 23,
+    "head": {
+      "files": 530,
+      "textFiles": 530,
+      "bytes": 6577107,
+      "changedFiles": 23
+    },
+    "merge": {
+      "files": 530,
+      "textFiles": 530,
+      "bytes": 6577107,
+      "changedFiles": 23
+    },
+    "dependencyArtifactsChecked": 352,
+    "dependencyArtifactsChanged": 3,
+    "dependencyArtifactCount": 352,
+    "dependencyArtifactFiles": 8540,
+    "dependencyArtifactBytes": 1716340474,
+    "dependencyArtifactNetworkBytes": 638324699,
+    "dependencyArtifactBinaryFiles": 69,
+    "reviewedDependencyBinaryFiles": 0,
+    "nonNpmDependencyArtifactsChecked": 0,
+    "nonNpmDependencyArtifactCount": 0,
+    "cargoDependencyArtifactCount": 0,
+    "goDependencyArtifactCount": 0,
+    "nonNpmDependencyArtifactFiles": 0,
+    "nonNpmDependencyArtifactBytes": 0,
+    "nonNpmDependencyArtifactNetworkBytes": 0,
+    "nonNpmDependencyArtifactBinaryFiles": 0,
+    "headCommitSignatureStatus": "unverified"
+  },
+  "reasonCodes": [
+    "artifact-binary-content-uninspected",
+    "dependency-lifecycle-script-review",
+    "dynamic-command-resolution",
+    "execution-reference-coverage-incomplete",
+    "reviewed-dependency-lock-or-identity-mismatch",
+    "unresolved-child-process-execution",
+    "unsupported-toolchain-execution",
+    "unverified-npm-resolution",
+    "workflow-trust-root-change-review"
+  ],
+  "incompleteReasons": [
+    "artifact-binary-content-uninspected:node_modules/@biomejs/cli-android-arm64",
+    "artifact-binary-content-uninspected:node_modules/@biomejs/cli-android-x64",
+    "artifact-binary-content-uninspected:node_modules/@biomejs/cli-darwin-arm64",
+    "artifact-binary-content-uninspected:node_modules/@biomejs/cli-darwin-x64",
+    "artifact-binary-content-uninspected:node_modules/@biomejs/cli-linux-arm64",
+    "artifact-binary-content-uninspected:node_modules/@biomejs/cli-linux-arm64-musl",
+    "artifact-binary-content-uninspected:node_modules/@biomejs/cli-linux-x64",
+    "artifact-binary-content-uninspected:node_modules/@biomejs/cli-linux-x64-musl",
+    "artifact-binary-content-uninspected:node_modules/@biomejs/cli-win32-arm64",
+    "artifact-binary-content-uninspected:node_modules/@biomejs/cli-win32-x64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/aix-ppc64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/android-arm",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/android-arm64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/android-x64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/darwin-arm64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/darwin-x64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/freebsd-arm64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/freebsd-x64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/linux-arm",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/linux-arm64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/linux-ia32",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/linux-loong64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/linux-mips64el",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/linux-ppc64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/linux-riscv64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/linux-s390x",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/linux-x64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/netbsd-arm64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/netbsd-x64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/openbsd-arm64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/openbsd-x64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/openharmony-arm64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/sunos-x64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/win32-arm64",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/win32-ia32",
+    "artifact-binary-content-uninspected:node_modules/@esbuild/win32-x64",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-android-arm-eabi",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-android-arm64",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-darwin-arm64",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-darwin-x64",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-freebsd-x64",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-linux-arm-gnueabihf",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-linux-arm64-gnu",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-linux-arm64-musl",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-linux-ppc64-gnu",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-linux-s390x-gnu",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-linux-x64-gnu",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-linux-x64-musl",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-openharmony-arm64",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-win32-arm64-msvc",
+    "artifact-binary-content-uninspected:node_modules/@rolldown/binding-win32-x64-msvc",
+    "artifact-binary-content-uninspected:node_modules/@vitest/istanbul-lib-report",
+    "artifact-binary-content-uninspected:node_modules/fsevents",
+    "artifact-binary-content-uninspected:node_modules/lightningcss-android-arm64",
+    "artifact-binary-content-uninspected:node_modules/lightningcss-darwin-arm64",
+    "artifact-binary-content-uninspected:node_modules/lightningcss-darwin-x64",
+    "artifact-binary-content-uninspected:node_modules/lightningcss-freebsd-x64",
+    "artifact-binary-content-uninspected:node_modules/lightningcss-linux-arm-gnueabihf",
+    "artifact-binary-content-uninspected:node_modules/lightningcss-linux-arm64-gnu",
+    "artifact-binary-content-uninspected:node_modules/lightningcss-linux-arm64-musl",
+    "artifact-binary-content-uninspected:node_modules/lightningcss-linux-x64-gnu",
+    "artifact-binary-content-uninspected:node_modules/lightningcss-linux-x64-musl",
+    "artifact-binary-content-uninspected:node_modules/lightningcss-win32-arm64-msvc",
+    "artifact-binary-content-uninspected:node_modules/lightningcss-win32-x64-msvc",
+    "artifact-binary-content-uninspected:node_modules/retry",
+    "artifact-binary-content-uninspected:node_modules/zod-to-json-schema",
+    "dependency-lifecycle-script-review:node_modules/esbuild:node_modules/esbuild",
+    "dynamic-command-resolution:artifact:node_modules/@biomejs/biome/bin/biome:node_modules/@biomejs/biome",
+    "dynamic-command-resolution:artifact:node_modules/cross-spawn/node_modules/which/bin/node-which:node_modules/cross-spawn/node_modules/which",
+    "dynamic-command-resolution:artifact:node_modules/esbuild/bin/esbuild:node_modules/esbuild",
+    "dynamic-command-resolution:artifact:node_modules/node-gyp/macOS_Catalina_acid_test.sh:node_modules/node-gyp",
+    "execution-reference-coverage-incomplete",
+    "reviewed-dependency-lock-or-identity-mismatch",
+    "unresolved-child-process-execution:artifact:node_modules/@npmcli/promise-spawn/lib/index.js:node_modules/@npmcli/promise-spawn",
+    "unresolved-child-process-execution:artifact:node_modules/cross-spawn/index.js:node_modules/cross-spawn",
+    "unresolved-child-process-execution:artifact:node_modules/detect-libc/lib/detect-libc.js:node_modules/detect-libc",
+    "unresolved-child-process-execution:artifact:node_modules/node-gyp/lib/node-gyp.js:node_modules/node-gyp",
+    "unresolved-child-process-execution:artifact:node_modules/node-gyp/lib/util.js:node_modules/node-gyp",
+    "unresolved-child-process-execution:artifact:node_modules/tinyexec/dist/main.mjs:node_modules/tinyexec",
+    "unresolved-child-process-execution:artifact:node_modules/vitest/dist/chunks/doctor.B-oPbwps.js:node_modules/vitest",
+    "unresolved-child-process-execution:artifact:node_modules/why-is-node-running/cli.js:node_modules/why-is-node-running",
+    "unresolved-child-process-execution:tests/core/github-action.test.ts",
+    "unsupported-toolchain-execution:artifact:node_modules/@biomejs/biome/bin/biome:node_modules/@biomejs/biome",
+    "unsupported-toolchain-execution:artifact:node_modules/@esbuild/android-arm/bin/esbuild:node_modules/@esbuild/android-arm",
+    "unsupported-toolchain-execution:artifact:node_modules/@esbuild/android-x64/bin/esbuild:node_modules/@esbuild/android-x64",
+    "unsupported-toolchain-execution:artifact:node_modules/@esbuild/openharmony-arm64/bin/esbuild:node_modules/@esbuild/openharmony-arm64",
+    "unsupported-toolchain-execution:artifact:node_modules/esbuild/bin/esbuild:node_modules/esbuild",
+    "unsupported-toolchain-execution:artifact:node_modules/node-gyp/gyp/gyp:node_modules/node-gyp",
+    "unsupported-toolchain-execution:artifact:node_modules/node-gyp/gyp/gyp_main.py:node_modules/node-gyp",
+    "unsupported-toolchain-execution:artifact:node_modules/node-gyp/gyp/pylib/gyp/__init__.py:node_modules/node-gyp",
+    "unsupported-toolchain-execution:artifact:node_modules/node-gyp/gyp/pylib/gyp/flock_tool.py:node_modules/node-gyp",
+    "unsupported-toolchain-execution:artifact:node_modules/node-gyp/gyp/pylib/gyp/mac_tool.py:node_modules/node-gyp",
+    "unsupported-toolchain-execution:artifact:node_modules/node-gyp/gyp/pylib/gyp/win_tool.py:node_modules/node-gyp",
+    "unsupported-toolchain-execution:artifact:node_modules/railroad-diagrams/.npmignore:node_modules/railroad-diagrams",
+    "unsupported-toolchain-execution:artifact:node_modules/rolldown/dist/shared/binding-BXYS21Tf.mjs:node_modules/rolldown",
+    "unsupported-toolchain-execution:artifact:node_modules/vite/dist/node/chunks/node.js:node_modules/vite",
+    "unverified-npm-resolution:.github/workflows/stage-a.yml",
+    "unverified-npm-resolution:artifact:node_modules/esbuild/bin/esbuild:node_modules/esbuild",
+    "unverified-npm-resolution:artifact:node_modules/retry/Makefile:node_modules/retry",
+    "workflow-trust-root-change-review"
+  ],
+  "reviewRequired": [
+    "Verify changed registry archive bytes, provenance, lifecycle and binary content; review exact unchanged archived identities against protected policy rather than auto-copying approval",
+    "Inspect scanner and workflow trust-root changes independently; do not accept PR-controlled scanner as authority",
+    "Resolve unresolved test child-process and workflow npm-resolution findings through source inspection and a trusted review mechanism",
+    "Verify required checks are attached to immutable PR/merge identity and configure owner-managed ruleset; no ordinary bypass",
+    "Obtain independent signed approvals, then execute protected canary, malicious-chain and fork acceptance on the new trusted base"
+  ],
+  "verification": {
+    "priorHostedRun": 46757795108,
+    "unitTestsPassed": 1574,
+    "coverageTestsPassed": 1572,
+    "decision": "Hosted success is not Stage A approval; no exception, status or merge is authorized by this packet."
+  }
+}
