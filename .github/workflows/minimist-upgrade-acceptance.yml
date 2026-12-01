@@ -1,0 +1,81 @@
+name: Toolip verified-fix upgrade acceptance
+on:
+  push:
+    branches: [verify/toolip-upgrade-minimist-20261201]
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    if: github.repository == 'wbizmo/toolip-playground' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: fixture
+          persist-credentials: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: 75a0684ea84029b5297b93902baf36337cdc970e
+          path: toolip-source
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.1'
+      - name: Build exact source without dependency lifecycle scripts
+        working-directory: toolip-source
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - name: Prepare isolated known-advisory fixture
+        working-directory: fixture
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'Toolip acceptance'
+          git config user.email 'toolip-acceptance@example.invalid'
+          node -e 'const fs=require("node:fs");const pkg={name:"toolip-minimist-acceptance",version:"1.0.0",private:true,scripts:{test:"node --version"},dependencies:{minimist:"1.2.5"}};fs.writeFileSync("package.json",JSON.stringify(pkg,null,2)+"\n")'
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          set +e
+          npm audit --json > "$RUNNER_TEMP/minimist-baseline.json"
+          audit_status=$?
+          set -e
+          test "$audit_status" -eq 1
+          node -e 'const a=require(process.argv[1]);if(!a.vulnerabilities?.minimist?.via?.some(v=>typeof v==="object"&&v.url?.includes("GHSA-xvch-5gv4-984h")))throw Error("Expected live minimist advisory absent")' "$RUNNER_TEMP/minimist-baseline.json"
+          git add package.json package-lock.json
+          git commit -m 'test: prepare isolated vulnerable dependency fixture [skip ci]'
+          git push origin HEAD:refs/heads/verify/toolip-upgrade-minimist-20261201
+      - name: Run real positive upgrade transaction and verify invariants
+        working-directory: fixture
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for suffix in '' -2 -3; do
+            git config "branch.toolip/upgrade-minimist-1.2.8$suffix.gh-merge-base" verify/toolip-upgrade-minimist-20261201
+          done
+          before="$(git rev-parse HEAD)"
+          worktrees="$(git worktree list --porcelain)"
+          verify_cleanup() {
+            test "$(git rev-parse HEAD)" = "$before" &&
+              test -z "$(git status --porcelain)" &&
+              test "$(git worktree list --porcelain)" = "$worktrees"
+          }
+          trap 'verify_cleanup' EXIT
+          node ../toolip-source/dist/src/index.js upgrade-pr minimist 1.2.8 --dry-run
+          verify_cleanup
+          node ../toolip-source/dist/src/index.js upgrade-pr minimist 1.2.8 --allow-project-tests
+          verify_cleanup
+          gh pr list --base verify/toolip-upgrade-minimist-20261201 --head toolip/upgrade-minimist-1.2.8 --state open --json number,url,title,baseRefName,headRefName > "$RUNNER_TEMP/minimist-pr.json"
+          node -e 'const a=require(process.argv[1]);if(a.length!==1)throw Error("Expected one open reviewable upgrade PR");console.log(a[0].url)' "$RUNNER_TEMP/minimist-pr.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: live-minimist-upgrade-evidence
+          path: ${{ runner.temp }}/minimist-*.json
+          if-no-files-found: error
