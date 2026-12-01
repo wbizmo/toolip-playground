@@ -1,0 +1,59 @@
+name: Toolip GitHub App live installation acceptance
+on:
+  push:
+    branches: [verify/toolip-app-live-20261201]
+permissions:
+  contents: read
+  checks: read
+jobs:
+  app:
+    if: github.repository == 'wbizmo/toolip-playground' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Verify owner-provisioned App configuration exists
+        env:
+          TOOLIP_GITHUB_APP_ID: ${{ secrets.TOOLIP_GITHUB_APP_ID }}
+          TOOLIP_GITHUB_APP_PRIVATE_KEY: ${{ secrets.TOOLIP_GITHUB_APP_PRIVATE_KEY }}
+          TOOLIP_GITHUB_APP_WEBHOOK_SECRET: ${{ secrets.TOOLIP_GITHUB_APP_WEBHOOK_SECRET }}
+          TOOLIP_GITHUB_APP_INSTALLATION_ID: ${{ vars.TOOLIP_GITHUB_APP_INSTALLATION_ID }}
+        run: |
+          node -e 'const missing=["TOOLIP_GITHUB_APP_ID","TOOLIP_GITHUB_APP_PRIVATE_KEY","TOOLIP_GITHUB_APP_WEBHOOK_SECRET","TOOLIP_GITHUB_APP_INSTALLATION_ID"].filter(k=>!process.env[k]);if(missing.length){console.error("Owner configuration missing: "+missing.join(", "));process.exitCode=1}'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: d7b37e4b3a0903f03d0bc8f9958f131adedc554e
+          path: toolip-source
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: a1400f33ba29d422152a976978cf3526cd0eea3a
+          path: fixture
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.1'
+      - name: Verify package and build independently of App credentials
+        working-directory: toolip-source
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          npm test -- tests/core/github-app-api.test.ts tests/core/github-app-webhook.test.ts tests/commands/github-app.test.ts
+      - name: Verify real App check publication using isolated signed local events
+        env:
+          TOOLIP_GITHUB_APP_ID: ${{ secrets.TOOLIP_GITHUB_APP_ID }}
+          TOOLIP_GITHUB_APP_PRIVATE_KEY: ${{ secrets.TOOLIP_GITHUB_APP_PRIVATE_KEY }}
+          TOOLIP_GITHUB_APP_WEBHOOK_SECRET: ${{ secrets.TOOLIP_GITHUB_APP_WEBHOOK_SECRET }}
+          TOOLIP_GITHUB_APP_INSTALLATION_ID: ${{ vars.TOOLIP_GITHUB_APP_INSTALLATION_ID }}
+          GH_TOKEN: ${{ github.token }}
+        run: node harness/live-app-acceptance.mjs
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: success()
+        with:
+          name: live-app-check-evidence
+          path: ${{ runner.temp }}/toolip-app-acceptance.json
+          if-no-files-found: error
