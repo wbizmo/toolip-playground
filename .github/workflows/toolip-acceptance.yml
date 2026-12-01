@@ -1,0 +1,59 @@
+name: Toolip SARIF acceptance
+on:
+  push:
+    branches: [verify/toolip-sarif-20261201]
+permissions:
+  contents: read
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - id: toolip
+        continue-on-error: true
+        uses: wbizmo/toolip@75a0684ea84029b5297b93902baf36337cdc970e
+        with:
+          repository-path: acceptance-fixture
+          policy-file: .toolip/policy.yaml
+          offline: 'true'
+          fail-on: high
+          sarif-output: toolip.sarif
+          upload-sarif: 'false'
+      - name: Verify actual fail-closed SARIF output
+        env:
+          OUTCOME: ${{ steps.toolip.outcome }}
+        run: |
+          test "$OUTCOME" = failure
+          test -s toolip.sarif
+          node -e 'const fs=require("node:fs"); const s=JSON.parse(fs.readFileSync("toolip.sarif","utf8")); if(s.version!=="2.1.0" || !Array.isArray(s.runs) || !s.runs.length)throw Error("missing SARIF");const rs=s.runs.flatMap(r=>r.results||[]);console.log("TOOLIP_SARIF_ACCEPTANCE",JSON.stringify({version:s.version,results:rs.length,invocations:s.runs.map(r=>r.invocations)}));if(!s.runs.some(r=>r.invocations?.some(i=>i.executionSuccessful===false)))throw Error("incomplete scan not recorded");'
+          test ! -e acceptance-fixture/forbidden-sentinel
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: toolip-sarif
+          path: toolip.sarif
+          if-no-files-found: error
+  upload:
+    needs: scan
+    if: github.event_name == 'push' && github.repository == 'wbizmo/toolip-playground' && github.ref == 'refs/heads/verify/toolip-sarif-20261201'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      security-events: write
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: toolip-sarif
+      - uses: github/codeql-action/upload-sarif@24c54180a607b1449ed407dd24f251e4e9147c8d
+        with:
+          sarif_file: toolip.sarif
+          category: toolip-acceptance
+          wait-for-processing: true

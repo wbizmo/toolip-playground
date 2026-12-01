@@ -1,0 +1,11 @@
+{
+  "name": "toolip-acceptance-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "prepare": "node -e \"require('node:fs').writeFileSync('forbidden-sentinel','not executed')\""
+  },
+  "dependencies": {
+    "is-number": "^7.0.0"
+  }
+}
