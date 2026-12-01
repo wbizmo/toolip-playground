@@ -1,0 +1,76 @@
+name: Toolip hydrated OSV live upgrade acceptance
+on:
+  push:
+    branches: [verify/toolip-osv-live-upgrade-20261201]
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    if: github.repository == 'wbizmo/toolip-playground' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: harness
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: fixture
+          ref: verify/toolip-upgrade-minimist-20261201
+          persist-credentials: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: 1f6846e470e5c0adfc56bbda8dbbe2f04aa08c4f
+          path: toolip-source
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.1'
+      - name: Build exact source without dependency lifecycle scripts
+        working-directory: toolip-source
+        run: |
+          node ../harness/prepare-osv.mjs . source
+          npm ci --ignore-scripts
+          npm run build
+      - name: Confirm original isolated fixture and configure commit identity
+        working-directory: fixture
+        run: |
+          test "$(git rev-parse HEAD)" = "8d835fca5ea3f55619c0bb68977e671964c77f37"
+          git config user.name 'Toolip acceptance'
+          git config user.email 'toolip-acceptance@example.invalid'
+          node -e 'const p=require("./package.json");if(p.dependencies.minimist!=="1.2.5")throw Error("fixture changed")'
+      - name: Run real positive upgrade transaction and verify invariants
+        working-directory: fixture
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          for suffix in '' -2 -3; do
+            git config "branch.toolip/upgrade-minimist-1.2.8$suffix.gh-merge-base" verify/toolip-upgrade-minimist-20261201
+          done
+          before="$(git rev-parse HEAD)"
+          worktrees="$(git worktree list --porcelain)"
+          verify_cleanup() {
+            test "$(git rev-parse HEAD)" = "$before" &&
+              test -z "$(git status --porcelain)" &&
+              test "$(git worktree list --porcelain)" = "$worktrees"
+          }
+          trap 'verify_cleanup' EXIT
+          node ../toolip-source/dist/src/index.js upgrade-pr minimist 1.2.8 --dry-run
+          verify_cleanup
+          node ../toolip-source/dist/src/index.js upgrade-pr minimist 1.2.8 --allow-project-tests
+          verify_cleanup
+          gh pr list --base verify/toolip-upgrade-minimist-20261201 --head toolip/upgrade-minimist-1.2.8 --state open --json number,url,title,baseRefName,headRefName > "$RUNNER_TEMP/minimist-pr.json"
+          node -e 'const a=require(process.argv[1]);if(a.length!==1)throw Error("Expected one open reviewable upgrade PR");console.log(a[0].url)' "$RUNNER_TEMP/minimist-pr.json"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: live-minimist-upgrade-evidence
+          path: ${{ runner.temp }}/minimist-*.json
+          if-no-files-found: error
