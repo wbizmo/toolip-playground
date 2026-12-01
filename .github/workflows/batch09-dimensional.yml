@@ -1,0 +1,97 @@
+name: Toolip batch 09 dimensional and retention qualification
+on:
+  push:
+    branches: [verify/toolip-batch09-dimensional-20261201]
+permissions:
+  contents: read
+jobs:
+  dimensional:
+    if: github.repository == 'wbizmo/toolip-playground' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {profile: control, bytes: 512, symbols: 3, rules: 1, fanout: 2}
+          - {profile: bytes, bytes: 2048, symbols: 3, rules: 1, fanout: 2}
+          - {profile: symbols, bytes: 512, symbols: 12, rules: 1, fanout: 2}
+          - {profile: rules, bytes: 512, symbols: 3, rules: 8, fanout: 2}
+          - {profile: density, bytes: 512, symbols: 3, rules: 1, fanout: 8}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: 75a0684ea84029b5297b93902baf36337cdc970e
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.1'
+      - run: npm ci --ignore-scripts
+      - name: Repeat exact-source seeded and graph fixtures
+        shell: bash
+        env:
+          TOOLIP_BENCHMARK_ISOLATED: 'true'
+          TOOLIP_BENCHMARK_SOURCE_BYTES: ${{ matrix.bytes }}
+          TOOLIP_BENCHMARK_SYMBOLS_PER_FILE: ${{ matrix.symbols }}
+          TOOLIP_BENCHMARK_RULES: ${{ matrix.rules }}
+          TOOLIP_BENCHMARK_GRAPH_FANOUT: ${{ matrix.fanout }}
+          TOOLIP_BENCHMARK_SEEDED_FINDINGS: '10'
+        run: |
+          set -euo pipefail
+          export GIT_COMMIT="$(git rev-parse HEAD)"
+          test "$GIT_COMMIT" = 75a0684ea84029b5297b93902baf36337cdc970e
+          test -z "$(git status --porcelain)"
+          mkdir -p "$RUNNER_TEMP/toolip-evidence"
+          for trial in 1 2 3 4 5; do
+            export TOOLIP_BENCHMARK_OUTPUT="$RUNNER_TEMP/toolip-evidence/trial-$trial.jsonl"
+            for size in 1000 10000 50000; do
+              for fixture in repository-scorecard npm-lock-converging; do
+                timeout 600s node --import tsx scripts/benchmark-dependency-graph.ts --worker "$fixture" "$size"
+              done
+            done
+          done
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: dimension-${{ matrix.profile }}
+          path: ${{ runner.temp }}/toolip-evidence/
+          if-no-files-found: error
+  retention:
+    if: github.repository == 'wbizmo/toolip-playground' && github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['22', '24.22.1']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: 75a0684ea84029b5297b93902baf36337cdc970e
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
+      - name: Repeated incremental analysis and lock/fuzz regression
+        shell: bash
+        env:
+          SOAK_ITERATIONS: '500'
+          SOAK_FILES: '1000'
+          SOAK_MAX_RSS_MB: '4096'
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 75a0684ea84029b5297b93902baf36337cdc970e
+          mkdir -p "$RUNNER_TEMP/toolip-retention"
+          git rev-parse HEAD > "$RUNNER_TEMP/toolip-retention/source-sha.txt"
+          node --import tsx scripts/soak-analysis.ts | tee "$RUNNER_TEMP/toolip-retention/soak.jsonl"
+          npm test -- tests/core/local-lock.test.ts tests/core/secret-utils-fuzz.test.ts | tee "$RUNNER_TEMP/toolip-retention/regressions.txt"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: retention-${{ matrix.os }}-${{ matrix.node }}
+          path: ${{ runner.temp }}/toolip-retention/
+          if-no-files-found: error
