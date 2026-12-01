@@ -14,9 +14,17 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: 75a0684ea84029b5297b93902baf36337cdc970e
+          path: toolip-source
+          persist-credentials: false
+      - name: Apply exact candidate Action
+        run: cp acceptance-action.yml toolip-source/action.yml
       - id: toolip
         continue-on-error: true
-        uses: wbizmo/toolip@75a0684ea84029b5297b93902baf36337cdc970e
+        uses: ./toolip-source
         with:
           repository-path: acceptance-fixture
           policy-file: .toolip/policy.yaml
