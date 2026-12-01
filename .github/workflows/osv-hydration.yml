@@ -29,7 +29,7 @@ jobs:
           node prepare-osv.mjs toolip-source tests
           cd toolip-source
           set +e
-          npm test -- tests/providers/osv-client.test.ts tests/analyzers/vulnerability/osv-analyzer.test.ts tests/application/security-scorecard.test.ts > ../osv-red.log 2>&1
+          npm test -- tests/providers/osv-client.test.ts tests/analyzers/osv-analyzer.test.ts tests/application/security-scorecard.test.ts > ../osv-red.log 2>&1
           rc=$?
           set -e
           cat ../osv-red.log
@@ -39,13 +39,17 @@ jobs:
         run: |
           node prepare-osv.mjs toolip-source source
           cd toolip-source
-          npx --no-install prettier --write src/providers/osv/client.ts src/providers/osv/types.ts src/analyzers/vulnerability/osv-analyzer.ts src/application/security-scorecard.ts tests/providers/osv-client.test.ts tests/analyzers/vulnerability/osv-analyzer.test.ts tests/application/security-scorecard.test.ts
+          npx --no-install prettier --write src/providers/osv/client.ts src/providers/osv/types.ts src/analyzers/vulnerability/osv-analyzer.ts src/application/security-scorecard.ts tests/providers/osv-client.test.ts tests/analyzers/osv-analyzer.test.ts tests/application/security-scorecard.test.ts
           NEW_DIGEST="$(node --input-type=module -e 'import {trustedScannerDigest} from "./scripts/stage-a-scanner-digest.mjs"; console.log(await trustedScannerDigest())')"
           export NEW_DIGEST
           node -e 'const fs=require("node:fs");const p=".github/workflows/stage-a.yml";const s=fs.readFileSync(p,"utf8");const old="3f5cedbdc43c4cc4caf7cc49b6bb7ccdb5d09b4c155ad43f2a9e553cb30fee1d";if(s.split(old).length!==4||!/^[a-f0-9]{64}$/.test(process.env.NEW_DIGEST))throw Error("pin");fs.writeFileSync(p,s.replaceAll(old,process.env.NEW_DIGEST))'
       - name: Focused regressions
         working-directory: toolip-source
-        run: npm test -- tests/providers/osv-client.test.ts tests/analyzers/vulnerability/osv-analyzer.test.ts tests/application/security-scorecard.test.ts
+        run: npm test -- tests/providers/osv-client.test.ts tests/analyzers/osv-analyzer.test.ts tests/application/security-scorecard.test.ts
+      - name: Live OSV advisory detail and fixed version proof
+        working-directory: toolip-source
+        run: |
+          node --import tsx --input-type=module -e 'import {OsvClient} from "./src/providers/osv/client.ts";const queries=["1.2.5","1.2.8"].map(version=>({package:{ecosystem:"npm",name:"minimist"},version}));const results=await new OsvClient().queryBatch(queries);const id="GHSA-xvch-5gv4-984h";const affected=results[0].vulnerabilities.find(v=>v.id===id||v.aliases?.includes(id));if(!affected?.affected?.some(a=>a.ranges?.some(r=>r.events?.some(e=>e.fixed==="1.2.6")))||results[1].vulnerabilities.some(v=>v.id===id||v.aliases?.includes(id)))throw Error("Live fix evidence unavailable");console.log("LIVE_OSV_FIXED_VERSION_VERIFIED",affected.id,"1.2.6","candidate 1.2.8")'
       - name: Full release verification
         working-directory: toolip-source
         run: |
