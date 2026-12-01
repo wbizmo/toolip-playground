@@ -25,12 +25,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: wbizmo/toolip
-          ref: d7b37e4b3a0903f03d0bc8f9958f131adedc554e
+          ref: b1e90dbf7bba898559f0c58b9f2dcd3ba90f6e1b
           path: toolip-source
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '24.22.1'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 52ee62a170903c93ff6106186071688cc2f2f501
+          path: kev-candidate
+          persist-credentials: false
+      - name: Apply pinned KEV candidate for live upgrade acceptance
+        run: node kev-candidate/prepare-kev-mirror.mjs toolip-source source
       - name: Build exact source without dependency lifecycle scripts
         working-directory: toolip-source
         run: |
