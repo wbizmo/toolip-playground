@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: wbizmo/toolip
-          ref: 1f6846e470e5c0adfc56bbda8dbbe2f04aa08c4f
+          ref: d7b37e4b3a0903f03d0bc8f9958f131adedc554e
           path: toolip-source
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
@@ -34,7 +34,6 @@ jobs:
       - name: Build exact source without dependency lifecycle scripts
         working-directory: toolip-source
         run: |
-          node ../harness/prepare-osv.mjs . source
           npm ci --ignore-scripts
           npm run build
       - name: Confirm original isolated fixture and configure commit identity
@@ -44,6 +43,10 @@ jobs:
           git config user.name 'Toolip acceptance'
           git config user.email 'toolip-acceptance@example.invalid'
           node -e 'const p=require("./package.json");if(p.dependencies.minimist!=="1.2.5")throw Error("fixture changed")'
+      - name: Diagnose exact live baseline coverage before attempting upgrade
+        working-directory: toolip-source
+        run: |
+          node --import tsx --input-type=module -e 'import fs from "node:fs";import path from "node:path";import {createProjectSnapshot} from "./src/application/project-snapshot.ts";import {buildSecurityScorecard} from "./src/application/security-scorecard.ts";const root=path.resolve("../fixture");const projectSnapshot=await createProjectSnapshot(root);const s=await buildSecurityScorecard(root,{}, {projectSnapshot,budget:{totalMs:180000},offline:false,allowPublicScope:false});const report={analysis:s.analysis,coverage:s.coverage,warnings:s.warnings,analyzers:s.analyzers,metadata:s.metadata};const out=JSON.stringify(report,null,2);fs.writeFileSync(path.join(process.env.RUNNER_TEMP,"minimist-baseline.json"),out);console.log(out);if(s.analysis.state!=="complete")process.exitCode=1'
       - name: Run real positive upgrade transaction and verify invariants
         working-directory: fixture
         shell: bash
