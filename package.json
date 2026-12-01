@@ -1,0 +1,11 @@
+{
+  "name": "toolip-upgrade-acceptance-fixture",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "test": "node -e \"console.log('inert fixture test passed')\""
+  },
+  "dependencies": {
+    "minimatch": "11.0.4"
+  }
+}

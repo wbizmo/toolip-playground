@@ -1,0 +1,51 @@
+name: Toolip live upgrade PR acceptance
+on:
+  push:
+    branches: [verify/toolip-upgrade-20261201]
+permissions:
+  contents: read
+jobs:
+  upgrade:
+    if: github.event_name == 'push' && github.repository == 'wbizmo/toolip-playground' && github.ref == 'refs/heads/verify/toolip-upgrade-20261201'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          path: fixture
+          persist-credentials: true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: 75a0684ea84029b5297b93902baf36337cdc970e
+          path: toolip-source
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.1'
+      - name: Build exact pinned Toolip source, no package scripts
+        working-directory: toolip-source
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+      - name: Execute actual upgrade transaction on isolated fixture
+        working-directory: fixture
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name 'Toolip acceptance'
+          git config user.email 'toolip-acceptance@example.invalid'
+          git config branch.toolip/upgrade-minimatch-11.0.10.gh-merge-base verify/toolip-upgrade-20261201
+          git config branch.toolip/upgrade-minimatch-11.0.10-2.gh-merge-base verify/toolip-upgrade-20261201
+          git config branch.toolip/upgrade-minimatch-11.0.10-3.gh-merge-base verify/toolip-upgrade-20261201
+          before="$(git rev-parse HEAD)"
+          node ../toolip-source/dist/src/index.js upgrade-pr minimatch 11.0.10 --dry-run
+          node ../toolip-source/dist/src/index.js upgrade-pr minimatch 11.0.10 --allow-project-tests --allow-public-scope
+          test "$(git rev-parse HEAD)" = "$before"
+          test -z "$(git status --porcelain)"
+          gh pr list --head toolip/upgrade-minimatch-11.0.10 --state all --json number,url,title,baseRefName
+          git worktree list --porcelain
