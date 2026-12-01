@@ -1,0 +1,54 @@
+name: Consolidated Toolip acceptance
+on:
+  push:
+    branches: [verify/toolip-batch16-consolidated-20261201]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: af9047801cbd3da620d4c9cf67376cd2d74fc883
+          path: toolip-source
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.1'
+      - name: Apply exact previously verified patches and consolidated corrections
+        run: node prepare-candidate.mjs toolip-source
+      - name: Locked no-script install and digest verification
+        working-directory: toolip-source
+        env:
+          npm_config_ignore_scripts: 'true'
+        run: |
+          set -euo pipefail
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts
+          npx --no-install prettier --write action.yml scripts/prepare-github-sarif.mjs src/core/npm-package-attestation.ts tests/core/github-action.test.ts docs/GITHUB-ACTION.md docs/PR-SECURITY-DIFF.md package.json security/advisory-floors.json
+          npm audit --audit-level=low
+          NEW_DIGEST="$(node --input-type=module -e 'import {trustedScannerDigest} from "./scripts/stage-a-scanner-digest.mjs"; console.log(await trustedScannerDigest())')"
+          export NEW_DIGEST
+          node -e 'const fs=require("node:fs");const p=".github/workflows/stage-a.yml";const s=fs.readFileSync(p,"utf8");const old="4db83d2031cac5dcd42d331a0d7d5ee36d8a8d6b1454eb216eaf22ccb2047dab";if(s.split(old).length!==4||!/^[a-f0-9]{64}$/.test(process.env.NEW_DIGEST))throw Error("pin");fs.writeFileSync(p,s.replaceAll(old,process.env.NEW_DIGEST))'
+          echo "NEW_SCANNER_DIGEST $NEW_DIGEST"
+          npm test -- tests/core/npm-package-attestation.test.ts tests/core/github-action.test.ts tests/core/vex.test.ts tests/core/pr-scan.test.ts
+          node --import tsx --input-type=module -e 'import {fetchPackageManifest} from "./src/core/npm-registry.ts";const m=await fetchPackageManifest("is-number");if(m.name!=="is-number"||!m.version)throw Error("Registry manifest failure");console.log("LIVE_METADATA_OK "+m.name+"@"+m.version)'
+          npm run release:check
+          npm run audit:signatures
+      - name: Capture exact verified changeset
+        working-directory: toolip-source
+        run: |
+          git add -N scripts/prepare-github-sarif.mjs
+          git diff --binary --no-ext-diff > ../toolip-verified.patch
+          node -e 'const cp=require("node:child_process");const fs=require("node:fs");const paths=cp.execFileSync("git",["diff","--name-only","-z"],{encoding:"utf8"}).split("\0").filter(Boolean);for(const p of paths)console.log("TOOLIP_BLOB "+p+" "+cp.execFileSync("git",["hash-object",p],{encoding:"utf8"}).trim());const b=fs.readFileSync("../toolip-verified.patch").toString("base64");for(let i=0;i<b.length;i+=600)console.log("TOOLIP_PATCH_CHUNK "+String(i/600).padStart(4,"0")+" "+b.slice(i,i+600))'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: exact-verified-toolip-patch
+          path: toolip-verified.patch
+          if-no-files-found: error
