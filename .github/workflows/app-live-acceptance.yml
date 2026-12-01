@@ -26,7 +26,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: wbizmo/toolip
-          ref: d7b37e4b3a0903f03d0bc8f9958f131adedc554e
+          ref: b1e90dbf7bba898559f0c58b9f2dcd3ba90f6e1b
           path: toolip-source
           persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
