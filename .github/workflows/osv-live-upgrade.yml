@@ -39,13 +39,13 @@ jobs:
       - name: Confirm original isolated fixture and configure commit identity
         working-directory: fixture
         run: |
-          test "$(git rev-parse HEAD)" = "8d835fca5ea3f55619c0bb68977e671964c77f37"
+          test "$(git rev-parse HEAD)" = "fdf9c02126c6eaf5d7d37ce0d5648a83c5834820"
           git config user.name 'Toolip acceptance'
           git config user.email 'toolip-acceptance@example.invalid'
           node -e 'const p=require("./package.json");if(p.dependencies.minimist!=="1.2.5")throw Error("fixture changed")'
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
-          ref: 8d835fca5ea3f55619c0bb68977e671964c77f37
+          ref: fdf9c02126c6eaf5d7d37ce0d5648a83c5834820
           path: diagnostic-fixture
           persist-credentials: false
       - name: Install diagnostic fixture exactly without scripts
