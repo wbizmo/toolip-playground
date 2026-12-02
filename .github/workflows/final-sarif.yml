@@ -1,0 +1,36 @@
+name: Toolip live SARIF omission acceptance
+on:
+  push:
+    branches: [verify/toolip-final-sarif-20261202]
+permissions:
+  contents: read
+jobs:
+  ingestion:
+    if: github.repository == 'wbizmo/toolip-playground' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: a2ccc0f757ae848b483862137af826b63667dc57
+          path: toolip-source
+          persist-credentials: false
+      - name: Apply reviewed candidate
+        run: node prepare-final-review.mjs toolip-source source
+      - name: Verify complete synthetic upload with one locationless fixture result
+        run: |
+          node --input-type=module -e 'import fs from "node:fs"; const report={version:"2.1.0",$schema:"https://json.schemastore.org/sarif-2.1.0.json",runs:[{tool:{driver:{name:"Toolip acceptance fixture",rules:[{id:"TEST-LOCATED",shortDescription:{text:"Synthetic located result"}},{id:"TEST-LOCATIONLESS",shortDescription:{text:"Synthetic locationless result"}}]}},invocations:[{executionSuccessful:true}],results:[{ruleId:"TEST-LOCATED",level:"note",message:{text:"Synthetic acceptance marker, not a vulnerability."},locations:[{physicalLocation:{artifactLocation:{uri:"prepare-final-review.mjs"},region:{startLine:1}}}]},{ruleId:"TEST-LOCATIONLESS",level:"note",message:{text:"Synthetic locationless acceptance marker."}}]}]};fs.writeFileSync("full.sarif",JSON.stringify(report));'
+          node toolip-source/scripts/prepare-github-sarif.mjs full.sarif github.sarif
+          node -e 'const fs=require("node:fs");const a=JSON.parse(fs.readFileSync("full.sarif"));const b=JSON.parse(fs.readFileSync("github.sarif"));if(a.runs[0].results.length!==2||b.runs[0].results.length!==1||b.runs[0].invocations[0].executionSuccessful!==true||b.runs[0].invocations[0].properties.githubLocationlessResultsOmitted!==1)throw Error("wrong omission semantics");'
+      - uses: github/codeql-action/upload-sarif@24c54180a607b1449ed407dd24f251e4e9147c8d
+        with:
+          sarif_file: github.sarif
+          category: toolip-synthetic-omission-acceptance
+          wait-for-processing: true
