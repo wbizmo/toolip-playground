@@ -25,19 +25,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: wbizmo/toolip
-          ref: b1e90dbf7bba898559f0c58b9f2dcd3ba90f6e1b
+          ref: a2ccc0f757ae848b483862137af826b63667dc57
           path: toolip-source
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '24.22.1'
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          ref: 52ee62a170903c93ff6106186071688cc2f2f501
-          path: kev-candidate
-          persist-credentials: false
-      - name: Apply pinned KEV candidate for live upgrade acceptance
-        run: node kev-candidate/prepare-kev-mirror.mjs toolip-source source
       - name: Build exact source without dependency lifecycle scripts
         working-directory: toolip-source
         run: |
@@ -50,10 +43,18 @@ jobs:
           git config user.name 'Toolip acceptance'
           git config user.email 'toolip-acceptance@example.invalid'
           node -e 'const p=require("./package.json");if(p.dependencies.minimist!=="1.2.5")throw Error("fixture changed")'
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 8d835fca5ea3f55619c0bb68977e671964c77f37
+          path: diagnostic-fixture
+          persist-credentials: false
+      - name: Install diagnostic fixture exactly without scripts
+        working-directory: diagnostic-fixture
+        run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Diagnose exact live baseline coverage before attempting upgrade
         working-directory: toolip-source
         run: |
-          node --import tsx --input-type=module -e 'import fs from "node:fs";import path from "node:path";import {createProjectSnapshot} from "./src/application/project-snapshot.ts";import {buildSecurityScorecard} from "./src/application/security-scorecard.ts";const root=path.resolve("../fixture");const projectSnapshot=await createProjectSnapshot(root);const s=await buildSecurityScorecard(root,{}, {projectSnapshot,budget:{totalMs:180000},offline:false,allowPublicScope:false});const report={analysis:s.analysis,coverage:s.coverage,warnings:s.warnings,analyzers:s.analyzers,metadata:s.metadata};const out=JSON.stringify(report,null,2);fs.writeFileSync(path.join(process.env.RUNNER_TEMP,"minimist-baseline.json"),out);console.log(out);if(s.analysis.state!=="complete")process.exitCode=1'
+          node --import tsx --input-type=module -e 'import fs from "node:fs";import path from "node:path";import {createProjectSnapshot} from "./src/application/project-snapshot.ts";import {buildSecurityScorecard} from "./src/application/security-scorecard.ts";const root=path.resolve("../diagnostic-fixture");const projectSnapshot=await createProjectSnapshot(root);const s=await buildSecurityScorecard(root,{}, {projectSnapshot,budget:{totalMs:180000},offline:false,allowPublicScope:false});const report={analysis:s.analysis,coverage:s.coverage,warnings:s.warnings,analyzers:s.analyzers,metadata:s.metadata};const out=JSON.stringify(report,null,2);fs.writeFileSync(path.join(process.env.RUNNER_TEMP,"minimist-baseline.json"),out);console.log(out);if(s.analysis.state!=="complete")process.exitCode=1'
       - name: Run real positive upgrade transaction and verify invariants
         working-directory: fixture
         shell: bash
