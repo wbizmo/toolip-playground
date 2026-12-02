@@ -27,14 +27,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           repository: wbizmo/toolip
-          ref: 5ec3a4b1a8de653572cf205a7256c26c9ffe8d21
+          ref: 63928077e85409fbfd1cf9a2275738d71b89fd4d
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: ${{ matrix.node }}
       - name: Verify exact checkout and install
         run: |
-          test "$(git rev-parse HEAD)" = "5ec3a4b1a8de653572cf205a7256c26c9ffe8d21"
+          test "$(git rev-parse HEAD)" = "63928077e85409fbfd1cf9a2275738d71b89fd4d"
           npm ci --ignore-scripts
       - name: Verify formatting and build
         run: |
