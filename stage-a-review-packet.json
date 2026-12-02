@@ -4,9 +4,9 @@
   "source": {
     "repository": "wbizmo/toolip",
     "base": "75a0684ea84029b5297b93902baf36337cdc970e",
-    "head": "d7b37e4b3a0903f03d0bc8f9958f131adedc554e",
-    "syntheticMerge": "6beeee4d6e89d644c0423a00cda79c9f7456252c",
-    "protectedRun": 46764690002,
+    "head": "a2ccc0f757ae848b483862137af826b63667dc57",
+    "syntheticMerge": "8a5a0e3b2b03c0d79c700a93b9255e5c77e05066",
+    "protectedRun": 46775840897,
     "protectedScannerSha256": "9d2b80a796c2307b5243d3cce7d928b5ca64b345800cb0c5895a1600c08ab6a6",
     "baseLockBlob": "7dd4b0bc9bf18883e8265f1eb9928a343dc4cdfb",
     "candidateLockBlob": "9cb5d82cb95b9690a8fd81f6ec1aaa825942ba49",
@@ -136,18 +136,18 @@
     }
   ],
   "coverage": {
-    "changedFiles": 23,
+    "changedFiles": 28,
     "head": {
       "files": 530,
       "textFiles": 530,
-      "bytes": 6577107,
-      "changedFiles": 23
+      "bytes": 6583451,
+      "changedFiles": 28
     },
     "merge": {
       "files": 530,
       "textFiles": 530,
-      "bytes": 6577107,
-      "changedFiles": 23
+      "bytes": 6583451,
+      "changedFiles": 28
     },
     "dependencyArtifactsChecked": 352,
     "dependencyArtifactsChanged": 3,
@@ -260,6 +260,7 @@
     "unresolved-child-process-execution:artifact:node_modules/tinyexec/dist/main.mjs:node_modules/tinyexec",
     "unresolved-child-process-execution:artifact:node_modules/vitest/dist/chunks/doctor.B-oPbwps.js:node_modules/vitest",
     "unresolved-child-process-execution:artifact:node_modules/why-is-node-running/cli.js:node_modules/why-is-node-running",
+    "unresolved-child-process-execution:tests/analyzers/ast-project-analysis-worker.test.ts",
     "unresolved-child-process-execution:tests/core/github-action.test.ts",
     "unsupported-toolchain-execution:artifact:node_modules/@biomejs/biome/bin/biome:node_modules/@biomejs/biome",
     "unsupported-toolchain-execution:artifact:node_modules/@esbuild/android-arm/bin/esbuild:node_modules/@esbuild/android-arm",
@@ -288,9 +289,22 @@
     "Obtain independent signed approvals, then execute protected canary, malicious-chain and fork acceptance on the new trusted base"
   ],
   "verification": {
-    "priorHostedRun": 46757795108,
-    "unitTestsPassed": 1574,
-    "coverageTestsPassed": 1572,
+    "priorHostedRun": 46774621541,
+    "unitTestsPassed": 1580,
+    "coverageTestsPassed": 1578,
+    "registrySignaturesVerified": 296,
+    "attestationsVerified": 104,
+    "liveKevCatalogCount": 1810,
+    "benchmarkRun": 46764976603,
+    "appAcceptanceRun": 46774708926,
     "decision": "Hosted success is not Stage A approval; no exception, status or merge is authorized by this packet."
-  }
+  },
+  "reviewSignals": [
+    {
+      "id": "head-commit-signature-unverified",
+      "verificationReason": "unsigned",
+      "reviewRequired": true,
+      "message": "GitHub could not verify the pull request head commit signature; check repository signature policy and document owner review before merge."
+    }
+  ]
 }
