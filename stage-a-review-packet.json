@@ -4,9 +4,9 @@
   "source": {
     "repository": "wbizmo/toolip",
     "base": "75a0684ea84029b5297b93902baf36337cdc970e",
-    "head": "a2ccc0f757ae848b483862137af826b63667dc57",
-    "syntheticMerge": "8a5a0e3b2b03c0d79c700a93b9255e5c77e05066",
-    "protectedRun": 46775840897,
+    "head": "8e4e94d1c6bbebbdbb2b6d6a6dfa901ebbfc50d8",
+    "syntheticMerge": "1ef0235a2892e043ab3e805b6b8bdc3308b897f5",
+    "protectedRun": 46779070626,
     "protectedScannerSha256": "9d2b80a796c2307b5243d3cce7d928b5ca64b345800cb0c5895a1600c08ab6a6",
     "baseLockBlob": "7dd4b0bc9bf18883e8265f1eb9928a343dc4cdfb",
     "candidateLockBlob": "9cb5d82cb95b9690a8fd81f6ec1aaa825942ba49",
@@ -140,13 +140,13 @@
     "head": {
       "files": 530,
       "textFiles": 530,
-      "bytes": 6583451,
+      "bytes": 6589340,
       "changedFiles": 28
     },
     "merge": {
       "files": 530,
       "textFiles": 530,
-      "bytes": 6583451,
+      "bytes": 6589340,
       "changedFiles": 28
     },
     "dependencyArtifactsChecked": 352,
@@ -289,14 +289,16 @@
     "Obtain independent signed approvals, then execute protected canary, malicious-chain and fork acceptance on the new trusted base"
   ],
   "verification": {
-    "priorHostedRun": 46774621541,
-    "unitTestsPassed": 1580,
-    "coverageTestsPassed": 1578,
+    "priorHostedRun": 46777904694,
+    "unitTestsPassed": 1582,
+    "coverageTestsPassed": 1580,
+    "focusedTestsPassed": 41,
     "registrySignaturesVerified": 296,
     "attestationsVerified": 104,
-    "liveKevCatalogCount": 1810,
-    "benchmarkRun": 46764976603,
+    "sarifIngestionRun": 46778414881,
+    "liveUpgradeRun": 46776135336,
     "appAcceptanceRun": 46774708926,
+    "benchmarkRun": 46764976603,
     "decision": "Hosted success is not Stage A approval; no exception, status or merge is authorized by this packet."
   },
   "reviewSignals": [
