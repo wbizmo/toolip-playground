@@ -1,0 +1,46 @@
+name: Toolip consolidated cross-platform acceptance
+on:
+  push:
+    branches: [verify/toolip-final-review-platforms-20261202]
+permissions:
+  contents: read
+jobs:
+  regressions:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: ['22', '24.22.1']
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: a2ccc0f757ae848b483862137af826b63667dc57
+          path: toolip-source
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Install locked dependencies
+        working-directory: toolip-source
+        run: npm ci --ignore-scripts
+      - name: Apply exact candidate corrections
+        run: |
+          node prepare-final-review.mjs toolip-source tests
+          node prepare-final-review.mjs toolip-source source
+          cd toolip-source
+          npx --no-install prettier --write scripts/prepare-github-sarif.mjs src/core/diff/pr-scan.ts src/core/vex.ts tests/core/github-action.test.ts tests/core/pr-scan.test.ts tests/core/vex.test.ts
+          NEW_DIGEST="$(node --input-type=module -e 'import {trustedScannerDigest} from "./scripts/stage-a-scanner-digest.mjs"; console.log(await trustedScannerDigest())')"
+          export NEW_DIGEST
+          node -e 'const fs=require("node:fs");const p=".github/workflows/stage-a.yml";const s=fs.readFileSync(p,"utf8");const old=s.match(/TOOLIP_STAGE_A_SHA256: ([a-f0-9]{64})/)?.[1];if(!old||s.split(old).length!==4||!/^[a-f0-9]{64}$/.test(process.env.NEW_DIGEST))throw Error("pin");fs.writeFileSync(p,s.replaceAll(old,process.env.NEW_DIGEST))'
+      - name: Full release verification
+        working-directory: toolip-source
+        run: npm run release:check
