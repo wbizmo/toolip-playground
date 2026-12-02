@@ -1,0 +1,67 @@
+name: Toolip consolidated review acceptance
+on:
+  push:
+    branches: [verify/toolip-final-review-20261202]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          repository: wbizmo/toolip
+          ref: a2ccc0f757ae848b483862137af826b63667dc57
+          path: toolip-source
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        with:
+          node-version: '24.22.1'
+      - name: Install locked dependencies
+        working-directory: toolip-source
+        run: npm ci --ignore-scripts
+      - name: Reproduce review regressions
+        run: |
+          node prepare-final-review.mjs toolip-source tests
+          cd toolip-source
+          set +e
+          npm test -- tests/core/github-action.test.ts tests/core/pr-scan.test.ts tests/core/vex.test.ts > ../review-red.log 2>&1
+          rc=$?
+          set -e
+          cat ../review-red.log
+          test "$rc" -ne 0
+          grep -F 'preserves repeated execution occurrences and detects automatic risk escalation' ../review-red.log
+          grep -F 'exports bounded valid aliases and can import and sign the result' ../review-red.log
+          grep -F 'preserves the full report and exports a separate location-aware upload with explicit omissions' ../review-red.log
+      - name: Apply and format corrections
+        run: |
+          node prepare-final-review.mjs toolip-source source
+          cd toolip-source
+          npx --no-install prettier --write scripts/prepare-github-sarif.mjs src/core/diff/pr-scan.ts src/core/vex.ts tests/core/github-action.test.ts tests/core/pr-scan.test.ts tests/core/vex.test.ts
+          NEW_DIGEST="$(node --input-type=module -e 'import {trustedScannerDigest} from "./scripts/stage-a-scanner-digest.mjs"; console.log(await trustedScannerDigest())')"
+          export NEW_DIGEST
+          node -e 'const fs=require("node:fs");const p=".github/workflows/stage-a.yml";const s=fs.readFileSync(p,"utf8");const old=s.match(/TOOLIP_STAGE_A_SHA256: ([a-f0-9]{64})/)?.[1];if(!old||s.split(old).length!==4||!/^[a-f0-9]{64}$/.test(process.env.NEW_DIGEST))throw Error("pin");fs.writeFileSync(p,s.replaceAll(old,process.env.NEW_DIGEST))'
+      - name: Focused regressions
+        working-directory: toolip-source
+        run: npm test -- tests/core/github-action.test.ts tests/core/pr-scan.test.ts tests/core/vex.test.ts
+      - name: Full release verification
+        working-directory: toolip-source
+        run: |
+          npm run release:check
+          npm run audit:signatures
+      - name: Export verified patch
+        working-directory: toolip-source
+        run: |
+          git diff --binary --no-ext-diff > ../verified-final-review.patch
+          node --input-type=module -e 'import fs from "node:fs";import cp from "node:child_process";for(const p of cp.execFileSync("git",["diff","--name-only"],{encoding:"utf8"}).trim().split("\n"))console.log("TOOLIP_BLOB "+p+" "+cp.execFileSync("git",["hash-object",p],{encoding:"utf8"}).trim());const s=fs.readFileSync("../verified-final-review.patch").toString("base64");for(let i=0;i<s.length;i+=3000)console.log("TOOLIP_PATCH_CHUNK "+String(i/3000).padStart(4,"0")+" "+s.slice(i,i+3000))'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: consolidated-review-evidence
+          path: |
+            verified-final-review.patch
+            review-red.log
