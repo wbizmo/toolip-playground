@@ -1,0 +1,9 @@
+{
+  "name": "toolip-runtime-webhook-acceptance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Synthetic dependency fixture for authorized Toolip GitHub App acceptance; webhook delivery check",
+  "dependencies": {
+    "minimist": "1.2.5"
+  }
+}
